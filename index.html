@@ -1,0 +1,163 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c2340"><title>PANUNGKEK 5 PADANG</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<style>
+:root{--n:#0c2340;--b:#1757c2;--bg:#f3f6fa;--l:#d3dbe6;--ok:#0d7a55;--g:#f2b705}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--n);font:16px/1.45 Barlow,sans-serif;padding-bottom:90px}
+header{background:var(--n);color:#fff;padding:18px 18px 16px;border-bottom:5px solid var(--g)}
+h1{font:700 30px/1 'Barlow Condensed',sans-serif;margin:0}header p{margin:4px 0 0;opacity:.8}
+main{max-width:600px;margin:auto;padding:0 16px}h2{font:700 21px 'Barlow Condensed',sans-serif;margin:26px 0 8px}
+label{display:block;margin-top:10px;font-weight:600}
+input[type=text],input[type=search],input[type=date]{width:100%;font:inherit;padding:11px 4px;border:0;border-bottom:2px solid var(--l);background:transparent;color:var(--n)}
+button,.btn{font:600 16px Barlow,sans-serif;padding:12px 16px;border-radius:8px;border:2px solid var(--n);background:#fff;color:var(--n);display:inline-block;margin:8px 6px 0 0}
+.p{background:var(--b);border-color:var(--b);color:#fff}button:disabled{opacity:.4}
+.tag{background:#fff;border:2px solid var(--n);border-radius:4px;padding:4px 14px 14px}.tag input{font:600 20px 'Barlow Condensed',sans-serif!important;letter-spacing:1px}
+.s{font-size:14px;color:#566b87}.ok{color:var(--ok)}
+img.th{max-width:100%;max-height:190px;display:block;margin-top:8px;border-radius:6px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--l);display:flex;justify-content:center;padding:0 8px 8px}nav button{flex:1;max-width:200px}
+#cam{position:fixed;inset:0;background:#000;color:#fff;z-index:9;display:flex;flex-direction:column;padding:12px}
+video{width:100%;flex:1;min-height:0;object-fit:contain}
+#zoom{position:fixed;inset:0;background:#000e;z-index:10;display:flex;align-items:center}#zoom img{width:100%;max-height:100%;object-fit:contain}
+.item{border-bottom:1px solid var(--l);padding:12px 0}[hidden]{display:none!important}
+</style></head><body>
+<header><h1>PANUNGKEK 5 PADANG</h1><p id="who">Isi nama AE untuk mulai</p></header>
+<main>
+<section id="form">
+<h2>Petugas dan pelanggan</h2>
+<label>Nama AE<input type="text" id="ae"></label><label>Nama pelanggan<input type="text" id="nama"></label>
+<label>FAB<input type="text" id="fab"></label><label>CID<input type="text" id="cid"></label>
+<h2>Label perangkat</h2>
+<button class="p" id="scan">Scan label</button>
+<div class="tag"><label>IMEI <span id="simei" class="s"></span><input type="text" id="imei" inputmode="numeric"></label>
+<label>SN <span id="ssn" class="s"></span><input type="text" id="sn" autocapitalize="characters"></label>
+<label>MSISDN <span id="smsisdn" class="s"></span><input type="text" id="msisdn" inputmode="numeric"></label></div>
+<h2>Foto perangkat</h2><button id="shoot">Ambil foto label</button><div id="v_dev"></div>
+<h2>Foto bersama pelanggan</h2>
+<label class="btn">Ambil foto<input hidden type="file" accept="image/*" capture="environment" data-k="cus" data-src="Kamera"></label>
+<label class="btn">Pilih dari galeri<input hidden type="file" accept="image/*" data-k="cus" data-src="Impor galeri"></label><div id="v_cus"></div>
+<h2>Screenshot bukti pendukung</h2>
+<label class="btn">Pilih / ganti screenshot<input hidden type="file" accept="image/png,image/jpeg" data-k="ss" data-src="Impor galeri"></label>
+<button id="delss">Hapus</button><div id="v_ss"></div>
+<h2>Kelengkapan</h2><div id="check"></div>
+<button class="p" id="next" disabled>Selanjutnya</button>
+</section>
+<section id="review" hidden><h2>Periksa sebelum kirim</h2><pre id="msg" style="white-space:pre-wrap;font:inherit"></pre><div id="rimg"></div><p id="meta" class="s"></p>
+<button id="back">Perbaiki data</button><button class="p" id="send">Bagikan ke WhatsApp</button><button id="save">Unduh foto dan salin teks</button></section>
+<section id="hist" hidden><h2>Riwayat</h2><input type="search" id="q" placeholder="Cari nama atau IMEI"><input type="date" id="d"><div id="list"></div></section>
+</main>
+<nav><button id="nf">Pendataan</button><button id="nn">Data baru</button><button id="nh">Riwayat</button></nav>
+<div id="cam" hidden><p id="hint"></p><video id="vid" playsinline muted></video><div><button id="snap">Ambil foto</button><button id="close">Tutup</button></div></div>
+<div id="zoom" hidden><img alt="Pratinjau"></div>
+<script>
+const $=i=>document.getElementById(i),F=['ae','nama','fab','cid','imei','sn','msisdn'];
+const fresh=()=>({id:'T'+Date.now(),img:{},log:[],status:'Belum dikirim',created:Date.now()});
+let R=fresh(),db,stream,run=0,worker;
+const luhn=s=>/^\d{15}$/.test(s)&&[...s].reverse().reduce((t,c,i)=>{let n=+c*(i%2?2:1);return t+(n>9?n-9:n)},0)%10==0;
+const valid={imei:luhn,sn:s=>/^(?=.*[A-Z])[A-Z0-9]{10,20}$/.test(s),msisdn:s=>/^62999\d{7,9}$/.test(s)};
+const wib=t=>new Date(t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'})+' WIB';
+const idb=(mode,fn)=>new Promise((ok,no)=>{const t=db.transaction('r',mode),q=fn(t.objectStore('r'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)});
+const draft=()=>idb('readwrite',s=>s.put({...R,id:'draft',real:R.real||R.id})).catch(()=>alert('Draf gagal disimpan. Cek ruang penyimpanan HP.'));
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+function pic(blob,parent){const i=el('img','',parent);i.className='th';i.src=URL.createObjectURL(blob);i.onclick=()=>{$('zoom').querySelector('img').src=i.src;$('zoom').hidden=false}}
+$('zoom').onclick=()=>$('zoom').hidden=true;
+function render(){
+ F.forEach(k=>$(k).value=R[k]||'');update();
+ for(const k of['dev','cus','ss']){const v=$('v_'+k),p=R.img[k];v.textContent='';if(p){pic(p.mark||p.orig,v);el('div',p.src+', '+wib(p.added),v).className='s'}}
+}
+function update(){
+ $('who').textContent=R.ae?'AE: '+R.ae:'Isi nama AE untuk mulai';
+ for(const k in valid){const s=$('s'+k),v=R[k];s.textContent=!v?'':valid[k](v)?'✓ format sesuai':'periksa lagi';s.className='s'+(v&&valid[k](v)?' ok':'')}
+ $('scan').disabled=$('shoot').disabled=!R.ae;
+ const c=[['Data identitas',['ae','nama','fab','cid'].every(k=>R[k])],['Data perangkat',Object.keys(valid).every(k=>valid[k](R[k]||''))],['Foto perangkat',R.img.dev],['Foto pelanggan',R.img.cus],['Screenshot',R.img.ss]];
+ $('check').textContent='';c.forEach(([n,o])=>el('div',(o?'✓ ':'○ ')+n+(o?': lengkap':': belum'),$('check')).className=o?'ok':'');
+ $('next').disabled=!c.every(x=>x[1]);
+}
+F.forEach(k=>{$(k).oninput=e=>{R[k]=k=='sn'?e.target.value.toUpperCase().trim():e.target.value.trim();if(k=='ae')try{localStorage.ae=R.ae}catch(e){}update()};
+ $(k).onchange=()=>{if(valid[k])R.log.push(wib(Date.now())+' edit manual '+k+': '+R[k]);draft()}});
+// Watermark di pita tambahan di bawah foto, jadi tidak menutupi wajah atau label
+async function stamp(blob,lines){
+ const b=await createImageBitmap(blob),s=Math.min(1,2000/Math.max(b.width,b.height)),w=b.width*s,h=b.height*s,f=Math.max(14,w/38),c=document.createElement('canvas');
+ c.width=w;c.height=h+f*1.4*lines.length+f;const x=c.getContext('2d');x.drawImage(b,0,0,w,h);x.fillStyle='#0c2340';x.fillRect(0,h,w,c.height-h);x.fillStyle='#fff';x.font=f+'px sans-serif';
+ lines.forEach((t,i)=>x.fillText(t,f,h+f*1.5+i*f*1.4,w-2*f));
+ return new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+}
+async function addPhoto(k,blob,src,fileTime){
+ const added=Date.now(),p={orig:blob,src,added,fileTime};
+ if(k!='ss'){const L=['PANUNGKEK 5 PADANG','AE: '+R.ae];
+  if(src=='Impor galeri')L.push('FOTO IMPOR dari galeri','Waktu file: '+(fileTime?wib(fileTime):'tidak tersedia'),'Dimasukkan: '+wib(added));else L.push('Waktu: '+wib(added));
+  if(k=='dev')L.push('IMEI: '+(R.imei||'-'),'SN: '+(R.sn||'-'));
+  L.push('DOCUMENTED VIA PANUNGKEK 5 PADANG, ID '+R.id);p.mark=await stamp(blob,L)}
+ R.img[k]=p;render();await draft();
+}
+document.querySelectorAll('input[type=file]').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;
+ if(!R.ae)alert('Isi nama AE dulu.');else try{await addPhoto(i.dataset.k,f,i.dataset.src,f.lastModified)}catch(e){alert('Gambar tidak bisa dibaca. Pilih file lain.')}i.value=''});
+$('delss').onclick=()=>{delete R.img.ss;render();draft()};
+// Kamera dan scanner
+const frame=()=>{const v=$('vid'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c};
+function quality(c){const s=document.createElement('canvas');s.width=320;s.height=240;const x=s.getContext('2d');x.drawImage(c,0,0,320,240);const d=x.getImageData(0,0,320,240).data,g=[];for(let i=0;i<d.length;i+=4)g.push(d[i]*.3+d[i+1]*.6+d[i+2]*.1);
+ let a=0,b=0,n=0;for(let y=1;y<239;y++)for(let X=1;X<319;X++){const i=y*320+X,l=4*g[i]-g[i-1]-g[i+1]-g[i-320]-g[i+320];a+=l;b+=l*l;n++}return{sharp:b/n-(a/n)**2,g}}
+function stop(){run++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('cam').hidden=true;render()}
+const take=async()=>{if(!$('vid').videoWidth)return;const c=frame(),q=quality(c);if(q.sharp<60&&!confirm('Foto terlihat buram. Tetap pakai?'))return;
+ c.toBlob(async b=>{stop();await addPhoto('dev',b,'Kamera')},'image/jpeg',.95)};
+async function open(scanning){
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}})}
+ catch(e){return alert('Kamera tidak bisa dibuka. Buka lewat alamat https di Chrome dan izinkan kamera.')}
+ $('cam').hidden=false;$('vid').srcObject=stream;await $('vid').play();$('hint').textContent=scanning?'Arahkan seluruh label ke layar, tahan HP tetap diam':'Pastikan label jelas, lalu ambil foto';
+ if(scanning)loop(++run);
+}
+function accept(k,v,how){if(!valid[k](v)||R[k])return;R[k]=v;R.log.push(wib(Date.now())+' '+how+' '+k+': '+v);navigator.vibrate?.(80)}
+async function loop(me){
+ let det,prev,last={};try{det=new BarcodeDetector()}catch(e){}
+ while(me==run){
+  const c=frame();if(!c.width){await new Promise(r=>setTimeout(r,200));continue}
+  let codes=[];try{codes=det?await det.detect(c):[]}catch(e){}
+  codes.forEach(({rawValue:v})=>{v=v.trim().toUpperCase();if(luhn(v))accept('imei',v,'barcode');else if(valid.msisdn(v))accept('msisdn',v,'barcode');else if(/^[A-Z]{3,}[A-Z0-9]{7,}$/.test(v))accept('sn',v,'barcode')});
+  if(!(R.imei&&R.sn&&R.msisdn))try{
+   $('hint').textContent='Membaca tulisan... tahan tetap diam';
+   worker=worker||await Tesseract.createWorker('eng');
+   const{data}=await worker.recognize(c);if(me!=run)return;
+   if(data.confidence>=45)for(const line of data.lines){if(line.confidence<70)continue;const t=line.text.toUpperCase();
+    const found={imei:t.match(/IMEI\D{0,3}(\d{15})/)?.[1],sn:t.match(/S\s*\/\s*N\W{0,3}([A-Z0-9]{10,20})/)?.[1],msisdn:t.match(/\b62999\d{7,9}\b/)?.[0]};
+    for(const k in found){const v=found[k];if(!v)continue;if(last[k]==v)accept(k,v,'OCR 2x sama');last[k]=v}}
+  }catch(e){$('hint').textContent='OCR gagal dimuat. Cek internet, atau tutup dan isi manual.';worker=null}
+  if(me!=run)return;
+  const done=['imei','sn','msisdn'].filter(k=>R[k]);
+  $('hint').textContent=done.length==3?'SCAN BERHASIL. Tahan diam untuk foto otomatis':'Terbaca: '+(done.join(', ').toUpperCase()||'belum ada');
+  update();F.forEach(k=>$(k).value=R[k]||'');draft();
+  if(done.length==3){ // foto hanya jika IMEI masih terlihat, tajam, dan diam
+   const a=frame(),q1=quality(a);await new Promise(r=>setTimeout(r,500));if(me!=run)return;
+   const b=frame(),q2=quality(b),move=q1.g.reduce((s,v,i)=>s+Math.abs(v-q2.g[i]),0)/q1.g.length;
+   let seen=[];try{seen=await det.detect(b)}catch(e){}
+   if(me==run&&q2.sharp>60&&move<6&&seen.some(x=>x.rawValue==R.imei))return take();
+  }
+  await new Promise(r=>setTimeout(r,250));
+ }
+}
+$('scan').onclick=()=>open(true);$('shoot').onclick=()=>open(false);$('snap').onclick=take;$('close').onclick=stop;
+// Review, kirim, riwayat
+function show(id){['form','review','hist'].forEach(s=>$(s).hidden=s!=id);scrollTo(0,0)}
+const text=()=>`PANUNGKEK 5 PADANG\n\nDATA PETUGAS\nNama AE: ${R.ae}\n\nDATA PELANGGAN\nNama: ${R.nama}\nFAB: ${R.fab}\nCID: ${R.cid}\n\nDATA PERANGKAT\nIMEI: ${R.imei}\nSN: ${R.sn}\nMSISDN: ${R.msisdn}\n\nSTATUS: DATA LENGKAP\n\nLAMPIRAN:\n- Foto perangkat.\n- Foto pelanggan.\n- Screenshot bukti pendukung.`;
+const files=()=>['dev','cus','ss'].map(k=>{const b=R.img[k].mark||R.img[k].orig;return new File([b],k+'-'+R.id+(b.type=='image/png'?'.png':'.jpg'),{type:b.type||'image/jpeg'})});
+const persist=()=>idb('readwrite',s=>s.put(R));
+function review(){$('msg').textContent=text();$('rimg').textContent='';files().forEach(f=>pic(f,$('rimg')));$('meta').textContent=R.status+'. Catatan: '+R.log.join(' | ');show('review')}
+$('next').onclick=async()=>{const all=await idb('readonly',s=>s.getAll());
+ if(all.some(x=>x.id!='draft'&&x.id!=R.id&&x.imei==R.imei)&&!confirm('IMEI ini sudah ada di riwayat. Simpan sebagai data baru?'))return;
+ await persist();review()};
+$('back').onclick=()=>{show('form');render()};
+$('send').onclick=async()=>{const f=files();navigator.clipboard?.writeText(text()).catch(()=>{});
+ if(!navigator.canShare?.({files:f}))return alert('Browser ini tidak bisa membagikan 3 file. Pakai tombol Unduh.');
+ try{await navigator.share({files:f,text:text()});R.status='Sudah dibagikan '+wib(Date.now())+' (terkirim belum terkonfirmasi)';await persist();review()}catch(e){if(e.name!='AbortError')alert('Gagal membagikan. Pakai tombol Unduh.')}};
+$('save').onclick=()=>{navigator.clipboard?.writeText(text()).catch(()=>{});files().forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()});alert('Lampirkan 3 foto dari folder Download di WhatsApp, lalu tempel teksnya.')};
+async function history(){const q=$('q').value.toLowerCase(),d=$('d').value,all=(await idb('readonly',s=>s.getAll())).filter(x=>x.id!='draft').reverse();
+ const L=$('list');L.textContent='';
+ all.filter(x=>(x.nama.toLowerCase().includes(q)||x.imei.includes(q))&&(!d||new Date(x.created).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'})==d)).forEach(x=>{const i=el('div','',L);i.className='item';
+  el('b',x.nama,i);el('div',`AE ${x.ae}, ${wib(x.created)}`,i);el('div',`IMEI ${x.imei}, SN ${x.sn}, MSISDN ${x.msisdn}`,i);el('div',x.status,i).className='s';
+  el('button','Buka',i).onclick=()=>{R=x;render();draft();review()}});
+ if(!L.children.length)el('p','Belum ada data yang cocok.',L)}
+$('q').oninput=$('d').onchange=history;$('nh').onclick=()=>{show('hist');history()};$('nf').onclick=()=>{show('form');render()};
+$('nn').onclick=()=>{if(!confirm('Kosongkan form untuk data baru? Data yang belum lewat "Selanjutnya" akan hilang.'))return;const ae=R.ae;R=fresh();R.ae=ae;draft();show('form');render()};
+const o=indexedDB.open('p5',1);o.onupgradeneeded=()=>o.result.createObjectStore('r',{keyPath:'id'});o.onerror=()=>alert('Penyimpanan tidak tersedia. Jangan pakai mode samaran.');
+o.onsuccess=async()=>{db=o.result;const s=await idb('readonly',s=>s.get('draft'));if(s){R={...s,id:s.real};delete R.real}try{R.ae=R.ae||localStorage.ae||''}catch(e){}render()};
+</script></body></html>
