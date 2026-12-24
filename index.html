@@ -26,7 +26,7 @@ video{width:100%;flex:1;min-height:0;object-fit:contain}
 <main>
 <section id="form">
 <h2>Petugas dan pelanggan</h2>
-<label>Nama AE<input type="text" id="ae"></label><label>Nama pelanggan<input type="text" id="nama"></label>
+<label>Nama AE<input type="text" id="ae"></label><label>Sales Code<input type="text" id="sales" autocapitalize="characters"></label><label>Nama pelanggan<input type="text" id="nama"></label>
 <label>FAB<input type="text" id="fab"></label><label>CID<input type="text" id="cid"></label>
 <h2>Label perangkat</h2>
 <button class="p" id="scan">Scan label</button>
@@ -51,7 +51,7 @@ video{width:100%;flex:1;min-height:0;object-fit:contain}
 <div id="cam" hidden><p id="hint"></p><video id="vid" playsinline muted></video><div><button id="snap">Ambil foto</button><button id="close">Tutup</button></div></div>
 <div id="zoom" hidden><img alt="Pratinjau"></div>
 <script>
-const $=i=>document.getElementById(i),F=['ae','nama','fab','cid','imei','sn','msisdn'];
+const $=i=>document.getElementById(i),F=['ae','sales','nama','fab','cid','imei','sn','msisdn'];
 const fresh=()=>({id:'T'+Date.now(),img:{},log:[],status:'Belum dikirim',created:Date.now()});
 let R=fresh(),db,stream,run=0,worker;
 const luhn=s=>/^\d{15}$/.test(s)&&[...s].reverse().reduce((t,c,i)=>{let n=+c*(i%2?2:1);return t+(n>9?n-9:n)},0)%10==0;
@@ -70,11 +70,11 @@ function update(){
  $('who').textContent=R.ae?'AE: '+R.ae:'Isi nama AE untuk mulai';
  for(const k in valid){const s=$('s'+k),v=R[k];s.textContent=!v?'':valid[k](v)?'✓ format sesuai':'periksa lagi';s.className='s'+(v&&valid[k](v)?' ok':'')}
  $('scan').disabled=$('shoot').disabled=!R.ae;
- const c=[['Data identitas',['ae','nama','fab','cid'].every(k=>R[k])],['Data perangkat',Object.keys(valid).every(k=>valid[k](R[k]||''))],['Foto perangkat',R.img.dev],['Foto pelanggan',R.img.cus],['Screenshot',R.img.ss]];
+ const c=[['Data identitas',['ae','sales','nama','fab','cid'].every(k=>R[k])],['Data perangkat',Object.keys(valid).every(k=>valid[k](R[k]||''))],['Foto perangkat',R.img.dev],['Foto pelanggan',R.img.cus],['Screenshot',R.img.ss]];
  $('check').textContent='';c.forEach(([n,o])=>el('div',(o?'✓ ':'○ ')+n+(o?': lengkap':': belum'),$('check')).className=o?'ok':'');
  $('next').disabled=!c.every(x=>x[1]);
 }
-F.forEach(k=>{$(k).oninput=e=>{R[k]=k=='sn'?e.target.value.toUpperCase().trim():e.target.value.trim();if(k=='ae')try{localStorage.ae=R.ae}catch(e){}update()};
+F.forEach(k=>{$(k).oninput=e=>{R[k]=k=='sn'?e.target.value.toUpperCase().trim():e.target.value.trim();if(k=='ae'||k=='sales')try{localStorage[k]=R[k]}catch(e){}update()};
  $(k).onchange=()=>{if(valid[k])R.log.push(wib(Date.now())+' edit manual '+k+': '+R[k]);draft()}});
 // Watermark di pita tambahan di bawah foto, jadi tidak menutupi wajah atau label
 async function stamp(blob,lines){
@@ -138,7 +138,7 @@ async function loop(me){
 $('scan').onclick=()=>open(true);$('shoot').onclick=()=>open(false);$('snap').onclick=take;$('close').onclick=stop;
 // Review, kirim, riwayat
 function show(id){['form','review','hist'].forEach(s=>$(s).hidden=s!=id);scrollTo(0,0)}
-const text=()=>`PANUNGKEK 5 PADANG\n\nDATA PETUGAS\nNama AE: ${R.ae}\n\nDATA PELANGGAN\nNama: ${R.nama}\nFAB: ${R.fab}\nCID: ${R.cid}\n\nDATA PERANGKAT\nIMEI: ${R.imei}\nSN: ${R.sn}\nMSISDN: ${R.msisdn}\n\nSTATUS: DATA LENGKAP\n\nLAMPIRAN:\n- Foto perangkat.\n- Foto pelanggan.\n- Screenshot bukti pendukung.`;
+const text=()=>`PANUNGKEK 5 PADANG\n\nDATA PETUGAS\nNama AE: ${R.ae}\nSales Code: ${R.sales||'-'}\n\nDATA PELANGGAN\nNama: ${R.nama}\nFAB: ${R.fab}\nCID: ${R.cid}\n\nDATA PERANGKAT\nIMEI: ${R.imei}\nSN: ${R.sn}\nMSISDN: ${R.msisdn}`;
 const files=()=>['dev','cus','ss'].map(k=>{const b=R.img[k].mark||R.img[k].orig;return new File([b],k+'-'+R.id+(b.type=='image/png'?'.png':'.jpg'),{type:b.type||'image/jpeg'})});
 const persist=()=>idb('readwrite',s=>s.put(R));
 function review(){$('msg').textContent=text();$('rimg').textContent='';files().forEach(f=>pic(f,$('rimg')));$('meta').textContent=R.status+'. Catatan: '+R.log.join(' | ');show('review')}
@@ -157,7 +157,7 @@ async function history(){const q=$('q').value.toLowerCase(),d=$('d').value,all=(
   el('button','Buka',i).onclick=()=>{R=x;render();draft();review()}});
  if(!L.children.length)el('p','Belum ada data yang cocok.',L)}
 $('q').oninput=$('d').onchange=history;$('nh').onclick=()=>{show('hist');history()};$('nf').onclick=()=>{show('form');render()};
-$('nn').onclick=()=>{if(!confirm('Kosongkan form untuk data baru? Data yang belum lewat "Selanjutnya" akan hilang.'))return;const ae=R.ae;R=fresh();R.ae=ae;draft();show('form');render()};
+$('nn').onclick=()=>{if(!confirm('Kosongkan form untuk data baru? Data yang belum lewat "Selanjutnya" akan hilang.'))return;const{ae,sales}=R;R=fresh();R.ae=ae;R.sales=sales;draft();show('form');render()};
 const o=indexedDB.open('p5',1);o.onupgradeneeded=()=>o.result.createObjectStore('r',{keyPath:'id'});o.onerror=()=>alert('Penyimpanan tidak tersedia. Jangan pakai mode samaran.');
-o.onsuccess=async()=>{db=o.result;const s=await idb('readonly',s=>s.get('draft'));if(s){R={...s,id:s.real};delete R.real}try{R.ae=R.ae||localStorage.ae||''}catch(e){}render()};
+o.onsuccess=async()=>{db=o.result;const s=await idb('readonly',s=>s.get('draft'));if(s){R={...s,id:s.real};delete R.real}try{R.ae=R.ae||localStorage.ae||'';R.sales=R.sales||localStorage.sales||''}catch(e){}render()};
 </script></body></html>
