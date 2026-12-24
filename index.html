@@ -1,6 +1,7 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c2340"><title>PANUNGKEK 5 PADANG</title>
+<link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <style>
@@ -160,4 +161,25 @@ $('q').oninput=$('d').onchange=history;$('nh').onclick=()=>{show('hist');history
 $('nn').onclick=()=>{if(!confirm('Kosongkan form untuk data baru? Data yang belum lewat "Selanjutnya" akan hilang.'))return;const{ae,sales}=R;R=fresh();R.ae=ae;R.sales=sales;draft();show('form');render()};
 const o=indexedDB.open('p5',1);o.onupgradeneeded=()=>o.result.createObjectStore('r',{keyPath:'id'});o.onerror=()=>alert('Penyimpanan tidak tersedia. Jangan pakai mode samaran.');
 o.onsuccess=async()=>{db=o.result;const s=await idb('readonly',s=>s.get('draft'));if(s){R={...s,id:s.real};delete R.real}try{R.ae=R.ae||localStorage.ae||'';R.sales=R.sales||localStorage.sales||''}catch(e){}render()};
-</script></body></html>
+</script><!-- Menu garis tiga: Google Formulir -->
+<button id="mb" aria-label="Menu" style="position:absolute;top:16px;right:10px;margin:0;background:transparent;border:0;color:#fff;font-size:28px;line-height:1">&#9776;</button>
+<div id="menu" hidden style="position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:0 16px 24px">
+<div style="max-width:600px;margin:auto"><h2>Google Formulir</h2>
+<button class="p" id="gf">Buka formulir</button><button id="gs">Sudah terkirim, simpan bukti</button><button id="gx">Tutup</button>
+<p class="s">Login Google dilakukan di halaman formulir. Setelah menekan Kirim, kembali ke sini lalu simpan bukti.</p>
+<h2>Riwayat bukti formulir</h2><div id="gl"></div></div></div>
+<script>
+{const URLF='https://docs.google.com/forms/d/e/1FAIpQLSeRYFTWol_jiSs2EObIMa8ifj4cCbA2UxanbQfyWAMYNl48rg/viewform';
+const open_=()=>new Promise((ok,no)=>{const o=indexedDB.open('p5form',1);o.onupgradeneeded=()=>o.result.createObjectStore('b',{keyPath:'t'});o.onsuccess=()=>ok(o.result);o.onerror=()=>no(o.error)});
+const tx=async(m,fn)=>{const d=await open_();return new Promise((ok,no)=>{const t=d.transaction('b',m),q=fn(t.objectStore('b'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)})};
+const list=async()=>{const all=(await tx('readonly',s=>s.getAll())).reverse(),L=$('gl');L.textContent='';all.forEach(x=>{const i=el('div','',L);i.className='item';el('b',x.nama,i);el('div',wib(x.t),i).className='s';pic(x.img,i)});if(!all.length)el('p','Belum ada bukti.',L)};
+$('mb').onclick=()=>{$('menu').hidden=false;list()};$('gx').onclick=()=>$('menu').hidden=true;
+$('gf').onclick=()=>window.open(URLF,'_blank','noopener');
+$('gs').onclick=async()=>{if(!R.ae||!R.nama)return alert('Isi Nama AE dan Nama pelanggan dulu.');
+ if(!confirm('Formulir untuk '+R.nama+' sudah terkirim?'))return;
+ const t=Date.now(),L=['PANUNGKEK 5 PADANG','BUKTI PENGISIAN FORMULIR','',...[['Nama AE','ae'],['Sales Code','sales'],['Nama','nama'],['FAB','fab'],['CID','cid'],['IMEI','imei'],['SN','sn'],['MSISDN','msisdn']].map(([n,k])=>n+': '+(R[k]||'-')),'','Disimpan: '+wib(t),'Status kirim dikonfirmasi petugas'];
+ const c=document.createElement('canvas');c.width=800;c.height=60+L.length*44;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,800,c.height);x.fillStyle='#0c2340';x.font='28px sans-serif';L.forEach((s,i)=>x.fillText(s,40,60+i*44,720));
+ const img=await new Promise(r=>c.toBlob(r,'image/png'));
+ try{await tx('readwrite',s=>s.put({t,nama:R.nama,img}));list()}catch(e){alert('Bukti gagal disimpan.')}};}
+</script>
+</body></html>
