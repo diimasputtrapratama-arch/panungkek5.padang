@@ -1,0 +1,23 @@
+
+:root{--n:#0c2340;--b:#1757c2;--bg:#f3f6fa;--l:#d3dbe6;--ok:#0d7a55;--g:#f2b705}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--n);font:16px/1.45 Barlow,sans-serif;padding-bottom:90px}
+header{background:var(--n);color:#fff;padding:18px 18px 16px;border-bottom:5px solid var(--g)}
+h1{font:700 30px/1 'Barlow Condensed',sans-serif;margin:0}header p{margin:4px 0 0;opacity:.8}
+main{max-width:600px;margin:auto;padding:0 16px}h2{font:700 21px 'Barlow Condensed',sans-serif;margin:26px 0 8px}
+label{display:block;margin-top:10px;font-weight:600}
+input[type=text],input[type=search],input[type=date]{width:100%;font:inherit;padding:11px 4px;border:0;border-bottom:2px solid var(--l);background:transparent;color:var(--n)}
+button,.btn{font:600 16px Barlow,sans-serif;padding:12px 16px;border-radius:8px;border:2px solid var(--n);background:#fff;color:var(--n);display:inline-block;margin:8px 6px 0 0}
+.p{background:var(--b);border-color:var(--b);color:#fff}button:disabled{opacity:.4}
+.tag{background:#fff;border:2px solid var(--n);border-radius:4px;padding:4px 14px 14px}.tag input{font:600 20px 'Barlow Condensed',sans-serif!important;letter-spacing:1px}
+.s{font-size:14px;color:#566b87}.ok{color:var(--ok)}
+img.th{max-width:100%;max-height:190px;display:block;margin-top:8px;border-radius:6px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--l);display:flex;justify-content:center;padding:0 8px 8px}nav button{flex:1;max-width:200px}
+#cam{position:fixed;inset:0;background:#000;color:#fff;z-index:9;display:flex;flex-direction:column;padding:12px}
+video{width:100%;flex:1;min-height:0;object-fit:contain}
+#zoom{position:fixed;inset:0;background:#000e;z-index:10;display:flex;align-items:center}#zoom img{width:100%;max-height:100%;object-fit:contain}
+.item{border-bottom:1px solid var(--l);padding:12px 0}[hidden]{display:none!important}
+
+input[type=password]{width:100%;font:inherit;padding:11px 4px;border:0;border-bottom:2px solid var(--l);background:transparent}
+#login{position:fixed;inset:0;background:var(--bg);z-index:20;padding:40px 20px;overflow:auto}#login>div{max-width:420px;margin:auto}
+#bk{margin:0 0 8px;padding:4px 10px;background:transparent;color:#fff;border-color:#fff6}
+nav button{font-size:13px;padding:12px 4px;margin-right:4px}
