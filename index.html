@@ -11,7 +11,7 @@
 <h2>Petugas dan pelanggan</h2>
 <label>Nama AE<input type="text" id="ae"></label><label>Sales Code<input type="text" id="sales" autocapitalize="characters"></label><label>Nama pelanggan<input type="text" id="nama"></label>
 <label>FAB<input type="text" id="fab"></label><label>CID<input type="text" id="cid"></label>
-<label>Tanggal jatuh tempo<input type="date" id="tempo"></label><h2>Label perangkat</h2>
+<label>Jatuh tempo (otomatis 30 hari)<input type="date" id="tempo" readonly></label><h2>Label perangkat</h2>
 <button class="p" id="scan">Scan label</button>
 <div class="tag"><label>IMEI <span id="simei" class="s"></span><input type="text" id="imei" inputmode="numeric"></label>
 <label>SN <span id="ssn" class="s"></span><input type="text" id="sn" autocapitalize="characters"></label>
@@ -43,7 +43,7 @@
 <button class="p" id="gf">Isi formulir</button><button id="gs">Sudah terkirim, simpan bukti</button><button id="gx">Tutup</button>
 <p class="s">Formulir terbuka di Chrome, tempat Anda bisa login Google. Setelah menekan Kirim, tutup halaman formulir untuk kembali.</p>
 <h2>Riwayat bukti formulir</h2><div id="gl"></div></div></div>
-<div id="asm" hidden style="position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:16px"><h2>Dashboard ASM</h2><input type="date" id="ad"><button id="ar">Muat ulang</button><button class="p" id="ak">Kolase DTD</button><button id="ao">Keluar</button><div style="overflow-x:auto"><table id="at" border="1" cellpadding="6" style="border-collapse:collapse;font-size:13px;margin-top:10px"></table></div></div>
+<div id="asm" hidden style="position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:16px"><h2>Dashboard ASM</h2><input type="date" id="ad"><select id="as" style="font:inherit;padding:8px;margin-top:8px;width:100%"></select><button id="ar">Muat ulang</button><button class="p" id="ak">Kolase DTD</button><button id="ao">Keluar</button><div id="at"></div></div>
 <div id="login"><div><h1>PANUNGKEK 5 PADANG</h1><label>Sales Code<input type="text" id="lc" autocapitalize="characters"></label><label>Kata sandi<input type="password" id="lp"></label><button class="p" id="lin">Masuk</button><button id="lreg">Daftar</button><p id="lm" class="s">Daftar: isi Sales Code dan buat kata sandi (minimal 6 karakter).</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script><script src="tambahan.js"></script>
 </body></html>
