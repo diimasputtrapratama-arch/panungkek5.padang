@@ -1,5 +1,5 @@
 
-const $=i=>document.getElementById(i),F=['ae','sales','nama','fab','cid','imei','sn','msisdn'];
+const $=i=>document.getElementById(i),F=['tempo','ae','sales','nama','fab','cid','imei','sn','msisdn'];
 const fresh=()=>({id:'T'+Date.now(),img:{},log:[],status:'Belum dikirim',created:Date.now()});
 let R=fresh(),db,stream,run=0,worker;
 const luhn=s=>/^\d{15}$/.test(s)&&[...s].reverse().reduce((t,c,i)=>{let n=+c*(i%2?2:1);return t+(n>9?n-9:n)},0)%10==0;
@@ -81,23 +81,23 @@ async function loop(me){
 }
 $('scan').onclick=()=>open(true);$('shoot').onclick=()=>open(false);$('snap').onclick=take;$('close').onclick=stop;
 // Review, kirim, riwayat
-function show(id,push=true){['form','review','hist','wa','me'].forEach(s=>$(s).hidden=s!=id);$('bk').hidden=id=='form';if(push&&window.history.state?.s!=id)window.history.pushState({s:id},'');scrollTo(0,0)}
+function show(id,push=true){['form','review','hist','wa','me','kirim'].forEach(s=>$(s).hidden=s!=id);$('bk').hidden=id=='form';if(push&&window.history.state?.s!=id)window.history.pushState({s:id},'');scrollTo(0,0)}
 const text=()=>`PANUNGKEK 5 PADANG\n\nDATA PETUGAS\nNama AE: ${R.ae}\nSales Code: ${R.sales||'-'}\n\nDATA PELANGGAN\nNama: ${R.nama}\nFAB: ${R.fab}\nCID: ${R.cid}\n\nDATA PERANGKAT\nIMEI: ${R.imei}\nSN: ${R.sn}\nMSISDN: ${R.msisdn}`;
 const files=()=>['dev','cus','ss'].map(k=>{const b=R.img[k].mark||R.img[k].orig;return new File([b],k+'-'+R.id+(b.type=='image/png'?'.png':'.jpg'),{type:b.type||'image/jpeg'})});
 const persist=()=>idb('readwrite',s=>s.put(R));
 function review(){$('msg').textContent=text();$('rimg').textContent='';files().forEach(f=>pic(f,$('rimg')));$('meta').textContent=R.status+'. Catatan: '+R.log.join(' | ');show('review')}
 $('next').onclick=async()=>{const all=await idb('readonly',s=>s.getAll());
- if(all.some(x=>x.id!='draft'&&x.id!=R.id&&x.imei==R.imei)&&!confirm('IMEI ini sudah ada di riwayat. Simpan sebagai data baru?'))return;
+ if(all.some(x=>x.id!='draft'&&!x.draf&&x.id!=R.id&&x.imei==R.imei)&&!confirm('IMEI ini sudah ada di riwayat. Simpan sebagai data baru?'))return;
  await persist();review()};
 $('back').onclick=()=>{show('form');render()};
 $('send').onclick=async()=>{const f=files();navigator.clipboard?.writeText(text()).catch(()=>{});
  if(!navigator.canShare?.({files:f}))return alert('Browser ini tidak bisa membagikan 3 file. Pakai tombol Unduh.');
  try{await navigator.share({files:f,text:text()});R.status='Sudah dibagikan '+wib(Date.now())+' (terkirim belum terkonfirmasi)';await persist();review()}catch(e){if(e.name!='AbortError')alert('Gagal membagikan. Pakai tombol Unduh.')}};
 $('save').onclick=()=>{navigator.clipboard?.writeText(text()).catch(()=>{});files().forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()});alert('Lampirkan 3 foto dari folder Download di WhatsApp, lalu tempel teksnya.')};
-async function loadHist(){const q=$('q').value.toLowerCase(),d=$('d').value,all=(await idb('readonly',s=>s.getAll())).filter(x=>x.id!='draft').reverse();
+async function loadHist(){const q=$('q').value.toLowerCase(),d=$('d').value,all=(await idb('readonly',s=>s.getAll())).filter(x=>x.id!='draft'&&!x.draf&&x.sales==localStorage.sess).reverse();
  const L=$('list');L.textContent='';
  all.filter(x=>(x.nama.toLowerCase().includes(q)||x.imei.includes(q))&&(!d||new Date(x.created).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'})==d)).forEach(x=>{const i=el('div','',L);i.className='item';
-  el('b',x.nama,i);el('div',`AE ${x.ae}, ${wib(x.created)}`,i);el('div',`IMEI ${x.imei}, SN ${x.sn}, MSISDN ${x.msisdn}`,i);el('div',x.status,i).className='s';
+  el('b',x.nama,i);el('div',`AE ${x.ae}, ${wib(x.created)}`,i);el('div',`IMEI ${x.imei}, SN ${x.sn}, MSISDN ${x.msisdn}`,i);el('div',x.status+(x.tempo?' | Jatuh tempo '+x.tempo:''),i).className='s';el('button','Hapus',i).onclick=async()=>{if(confirm('Hapus riwayat '+x.nama+'?')){await idb('readwrite',s=>s.delete(x.id));loadHist()}};
   el('button','Buka',i).onclick=()=>{R=x;render();draft();review()}});
  if(!L.children.length)el('p','Belum ada data yang cocok.',L)}
 $('q').oninput=$('d').onchange=loadHist;$('nh').onclick=()=>{show('hist');loadHist()};$('nf').onclick=()=>{show('form');render()};
@@ -145,7 +145,7 @@ $('grp').oninput=e=>{localStorage.grp=e.target.value.trim();$('send').textConten
 $('waw').onclick=()=>window.open('https://web.whatsapp.com','_blank','noopener');
 // Login lewat Supabase. Sales Code dicek oleh database (lihat supabase.sql)
 let sb=null;try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
-function applyUser(){const c=localStorage.sess;if(!c)return;R.sales=c;R.ae=localStorage.nama||'';$('ae').readOnly=$('sales').readOnly=true;$('login').hidden=true;if(db)render();if(window.Tesseract)ocr().catch(()=>{})}
+function applyUser(){const c=localStorage.sess;if(!c)return;R.sales=c;R.ae=localStorage.nama||'';$('ae').readOnly=$('sales').readOnly=true;$('login').hidden=true;if(db)render();if(window.Tesseract)ocr().catch(()=>{});window.onUser?.()}
 async function masuk(daftar){const c=$('lc').value.trim().toUpperCase(),p=$('lp').value,say=t=>$('lm').textContent=t;
  if(!sb)return say('Supabase belum terhubung. Cek internet dan config.js.');
  if(!/^[A-Z0-9]+$/.test(c))return say('Sales Code hanya huruf dan angka.');
