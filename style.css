@@ -21,3 +21,6 @@ input[type=password]{width:100%;font:inherit;padding:11px 4px;border:0;border-bo
 #login{position:fixed;inset:0;background:var(--bg);z-index:20;padding:40px 20px;overflow:auto}#login>div{max-width:420px;margin:auto}
 #bk{margin:0 0 8px;padding:4px 10px;background:transparent;color:#fff;border-color:#fff6}
 nav button{font-size:13px;padding:12px 4px;margin-right:4px}
+
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;margin:6px 0 0;padding:6px 2px;font-size:12px}
+nav button:active{color:var(--b)}
