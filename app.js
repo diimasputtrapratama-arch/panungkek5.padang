@@ -88,6 +88,7 @@ const persist=()=>idb('readwrite',s=>s.put(R));
 function review(){$('msg').textContent=text();$('rimg').textContent='';files().forEach(f=>pic(f,$('rimg')));$('meta').textContent=R.status+'. Catatan: '+R.log.join(' | ');show('review')}
 $('next').onclick=async()=>{const all=await idb('readonly',s=>s.getAll());
  if(all.some(x=>x.id!='draft'&&!x.draf&&x.id!=R.id&&x.imei==R.imei)&&!confirm('IMEI ini sudah ada di riwayat. Simpan sebagai data baru?'))return;
+ if(!R.tempo){R.tempo=new Date(Date.now()+30*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});$('tempo').value=R.tempo}
  await persist();review()};
 $('back').onclick=()=>{show('form');render()};
 $('send').onclick=async()=>{const f=files();navigator.clipboard?.writeText(text()).catch(()=>{});
