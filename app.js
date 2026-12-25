@@ -81,7 +81,7 @@ async function loop(me){
 }
 $('scan').onclick=()=>open(true);$('shoot').onclick=()=>open(false);$('snap').onclick=take;$('close').onclick=stop;
 // Review, kirim, riwayat
-function show(id,push=true){['form','review','hist','wa','me','kirim'].forEach(s=>$(s).hidden=s!=id);$('bk').hidden=id=='form';if(push&&window.history.state?.s!=id)window.history.pushState({s:id},'');scrollTo(0,0)}
+function show(id,push=true){['form','review','hist','me','kirim'].forEach(s=>$(s).hidden=s!=id);$('bk').hidden=id=='form';if(push&&window.history.state?.s!=id)window.history.pushState({s:id},'');scrollTo(0,0)}
 const text=()=>`PANUNGKEK 5 PADANG\n\nDATA PETUGAS\nNama AE: ${R.ae}\nSales Code: ${R.sales||'-'}\n\nDATA PELANGGAN\nNama: ${R.nama}\nFAB: ${R.fab}\nCID: ${R.cid}\n\nDATA PERANGKAT\nIMEI: ${R.imei}\nSN: ${R.sn}\nMSISDN: ${R.msisdn}`;
 const files=()=>['dev','cus','ss'].map(k=>{const b=R.img[k].mark||R.img[k].orig;return new File([b],k+'-'+R.id+(b.type=='image/png'?'.png':'.jpg'),{type:b.type||'image/jpeg'})});
 const persist=()=>idb('readwrite',s=>s.put(R));
@@ -137,12 +137,9 @@ $('gp').onclick=()=>{const p=R.img.cus;if(!p)return alert('Foto bersama pelangga
 window.history.replaceState({s:'form'},'');
 $('bk').onclick=()=>window.history.back();
 onpopstate=e=>{if(stream)stop();$('menu').hidden=$('zoom').hidden=true;const id=e.state?.s||'form';show(id,false);if(id=='hist')loadHist();if(id=='form'&&db)render()};
-$('nw').onclick=()=>show('wa');
 $('ns').onclick=()=>{$('prof').textContent=(R.ae||'')+' | Sales Code '+(localStorage.sess||'');show('me')};
 const grup=()=>localStorage.grp||'CLOSING PANUNGKEK 5 PADANG';
-$('grp').value=grup();$('send').textContent='Kirim ke '+grup();
-$('grp').oninput=e=>{localStorage.grp=e.target.value.trim();$('send').textContent='Kirim ke '+grup()};
-$('waw').onclick=()=>window.open('https://web.whatsapp.com','_blank','noopener');
+$('send').textContent='Kirim ke '+grup();
 // Login lewat Supabase. Sales Code dicek oleh database (lihat supabase.sql)
 let sb=null;try{sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){}
 function applyUser(){const c=localStorage.sess;if(!c)return;R.sales=c;R.ae=localStorage.nama||'';$('ae').readOnly=$('sales').readOnly=true;$('login').hidden=true;if(db)render();if(window.Tesseract)ocr().catch(()=>{});window.onUser?.()}
