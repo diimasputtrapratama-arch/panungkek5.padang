@@ -11,7 +11,7 @@
 <h2>Petugas dan pelanggan</h2>
 <label>Nama AE<input type="text" id="ae"></label><label>Sales Code<input type="text" id="sales" autocapitalize="characters"></label><label>Nama pelanggan<input type="text" id="nama"></label>
 <label>FAB<input type="text" id="fab"></label><label>CID<input type="text" id="cid"></label>
-<h2>Label perangkat</h2>
+<label>Tanggal jatuh tempo<input type="date" id="tempo"></label><h2>Label perangkat</h2>
 <button class="p" id="scan">Scan label</button>
 <div class="tag"><label>IMEI <span id="simei" class="s"></span><input type="text" id="imei" inputmode="numeric"></label>
 <label>SN <span id="ssn" class="s"></span><input type="text" id="sn" autocapitalize="characters"></label>
@@ -24,15 +24,16 @@
 <label class="btn">Pilih / ganti screenshot<input hidden type="file" accept="image/png,image/jpeg" data-k="ss" data-src="Impor galeri"></label>
 <button id="delss">Hapus</button><div id="v_ss"></div>
 <h2>Kelengkapan</h2><div id="check"></div>
-<button class="p" id="next" disabled>Selanjutnya</button><button id="nn">Data baru</button>
+<button class="p" id="next" disabled>Selanjutnya</button><button id="nn">Data baru</button><button id="sd">Simpan ke Draft</button><h2>Draft CPE</h2><div id="drafs"></div>
 </section>
 <section id="review" hidden><h2>Periksa sebelum kirim</h2><pre id="msg" style="white-space:pre-wrap;font:inherit"></pre><div id="rimg"></div><p id="meta" class="s"></p>
 <button id="back">Perbaiki data</button><button class="p" id="send">Bagikan ke WhatsApp</button><button id="save">Unduh foto dan salin teks</button></section>
 <section id="hist" hidden><h2>Riwayat</h2><input type="search" id="q" placeholder="Cari nama atau IMEI"><input type="date" id="d"><div id="list"></div></section>
 <section id="wa" hidden><h2>WhatsApp</h2><label>Nama grup tujuan<input type="text" id="grp"></label><button id="waw">Buka WhatsApp Web</button><p class="s">Pengiriman: tekan Selanjutnya, lalu Kirim, pilih grup ini di WhatsApp dan tekan kirim. Aplikasi tidak bisa mengirim sendiri tanpa konfirmasi Anda.</p></section>
 <section id="me" hidden><h2>Saya</h2><p id="prof"></p><button id="out">Keluar</button></section>
+<section id="kirim" hidden><h2>Kirim ke ASM</h2><label>Jenis<select id="kj"><option value="dtd">Foto DTD</option><option value="sundulan">Sundulan</option><option value="laporan">Laporan</option></select></label><label>Foto / screenshot<input type="file" id="kss" accept="image/*"></label><label>Teks<textarea id="kt" rows="4" style="width:100%;font:inherit"></textarea></label><button class="p" id="kk">Kirim</button><button id="kwa">Kirim teks via WA</button><p id="ks" class="s"></p><div id="kl"></div></section>
 </main>
-<nav><button id="nf">Home</button><button id="nh">Riwayat</button><button id="nw">WhatsApp Web</button><button id="ns">Saya</button></nav>
+<nav><button id="nf">Home</button><button id="nk">Kirim</button><button id="nh">Riwayat</button><button id="nw">WhatsApp Web</button><button id="ns">Saya</button></nav>
 <div id="cam" hidden><p id="hint"></p><video id="vid" playsinline muted></video><div><button id="snap">Ambil foto</button><button id="close">Tutup</button></div></div>
 <div id="zoom" hidden><img alt="Pratinjau"></div>
 <!-- Menu garis tiga: Google Formulir -->
@@ -43,6 +44,7 @@
 <button class="p" id="gf">Isi formulir</button><button id="gs">Sudah terkirim, simpan bukti</button><button id="gx">Tutup</button>
 <p class="s">Formulir terbuka di Chrome, tempat Anda bisa login Google. Setelah menekan Kirim, tutup halaman formulir untuk kembali.</p>
 <h2>Riwayat bukti formulir</h2><div id="gl"></div></div></div>
+<div id="asm" hidden style="position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:16px"><h2>Dashboard ASM</h2><input type="date" id="ad"><button id="ar">Muat ulang</button><button class="p" id="ak">Kolase DTD</button><button id="ao">Keluar</button><div style="overflow-x:auto"><table id="at" border="1" cellpadding="6" style="border-collapse:collapse;font-size:13px;margin-top:10px"></table></div></div>
 <div id="login"><div><h1>PANUNGKEK 5 PADANG</h1><label>Sales Code<input type="text" id="lc" autocapitalize="characters"></label><label>Kata sandi<input type="password" id="lp"></label><button class="p" id="lin">Masuk</button><button id="lreg">Daftar</button><p id="lm" class="s">Daftar: isi Sales Code dan buat kata sandi (minimal 6 karakter).</p></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script><script src="tambahan.js"></script>
 </body></html>
