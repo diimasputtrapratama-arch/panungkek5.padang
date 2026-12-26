@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i),F=['tempo','ae','sales','nama','fab','cid'
 const fresh=()=>({id:'T'+Date.now(),img:{},log:[],status:'Belum dikirim',created:Date.now()});
 let R=fresh(),db,stream,run=0,worker;
 const luhn=s=>/^\d{15}$/.test(s)&&[...s].reverse().reduce((t,c,i)=>{let n=+c*(i%2?2:1);return t+(n>9?n-9:n)},0)%10==0;
-const valid={imei:luhn,sn:s=>/^(?=.*[A-Z])[A-Z0-9]{10,20}$/.test(s),msisdn:s=>/^62999\d{7,9}$/.test(s)};
+const valid={imei:luhn,sn:s=>/^(?=.*\d)[A-Z0-9]{8,20}$/.test(s)&&!luhn(s)&&!/^(62999|89\d{15}|510\d{12}$)/.test(s),msisdn:s=>/^62999\d{7,9}$/.test(s)};
 const wib=t=>new Date(t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'medium'})+' WIB';
 const idb=(mode,fn)=>new Promise((ok,no)=>{const t=db.transaction('r',mode),q=fn(t.objectStore('r'));t.oncomplete=()=>ok(q.result);t.onerror=()=>no(t.error)});
 const draft=()=>idb('readwrite',s=>s.put({...R,id:'draft',real:R.real||R.id})).catch(()=>alert('Draf gagal disimpan. Cek ruang penyimpanan HP.'));
@@ -63,13 +63,13 @@ async function loop(me){
  let det,busy=false,last={};const t0=Date.now();try{det=new BarcodeDetector()}catch(e){}
  const read=async c=>{busy=true;try{const k=Math.min(1,1600/c.width),m=document.createElement('canvas');m.width=c.width*k;m.height=c.height*k;m.getContext('2d').drawImage(c,0,0,m.width,m.height);
   const{data}=await(await ocr()).recognize(m);if(me==run)for(const line of data.lines){if(line.confidence<65)continue;const t=line.text.toUpperCase();
-   const f={imei:t.match(/IMEI\D{0,3}(\d{15})/)?.[1],sn:t.match(/S\s*\/\s*N\W{0,3}([A-Z0-9]{10,20})/)?.[1],msisdn:t.match(/\b62999\d{7,9}\b/)?.[0]};
+   const f={imei:t.match(/IMEI\D{0,3}(\d{15})/)?.[1],sn:t.match(/(?:S\s*\/\s*N|\bSN\b)\W{0,3}([A-Z0-9]{8,20})/)?.[1],msisdn:t.match(/\b62999\d{7,9}\b/)?.[0]};
    for(const x in f){if(!f[x])continue;if(last[x]==f[x])accept(x,f[x],'OCR 2x sama');last[x]=f[x]}}}catch(e){}busy=false};
  while(me==run){
   const c=frame();if(c.width){
    let codes=[];try{codes=det?await det.detect(c):[]}catch(e){}
    if(me!=run)return;
-   codes.forEach(({rawValue:v})=>{v=v.trim().toUpperCase();if(luhn(v))accept('imei',v,'barcode');else if(valid.msisdn(v))accept('msisdn',v,'barcode');else if(/^[A-Z]{3,}[A-Z0-9]{7,}$/.test(v))accept('sn',v,'barcode')});
+   codes.forEach(({rawValue:v,format})=>{v=v.trim().toUpperCase();if(luhn(v)&&!v.startsWith('510'))accept('imei',v,'barcode');else if(valid.msisdn(v))accept('msisdn',v,'barcode');else if(!/ean|upc|qr/.test(format))accept('sn',v,'barcode')});
    const done=['imei','sn','msisdn'].filter(k=>R[k]);
    update();F.forEach(k=>$(k).value=R[k]||'');
    $('hint').textContent=done.length==3?'SCAN BERHASIL, mengambil foto':'Terbaca: '+(done.join(', ').toUpperCase()||'belum ada')+(Date.now()-t0>5000?'. Dekatkan, tambah cahaya, atau tutup dan isi manual':'');
